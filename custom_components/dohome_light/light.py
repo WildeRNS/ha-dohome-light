@@ -66,7 +66,8 @@ async def async_setup_platform(
 ) -> None:
     """Set up the DoHome light platform from YAML."""
     async_add_entities(
-        [await _async_create_entity(hass, dict(config))], update_before_add=True
+        [await _async_create_entity(hass, dict(config), via_config_entry=False)],
+        update_before_add=True,
     )
 
 
@@ -78,7 +79,8 @@ async def async_setup_entry(
     """Set up the DoHome light platform from a config entry."""
     conf = {**entry.data, **entry.options}
     async_add_entities(
-        [await _async_create_entity(hass, conf)], update_before_add=True
+        [await _async_create_entity(hass, conf, via_config_entry=True)],
+        update_before_add=True,
     )
 
 
@@ -93,7 +95,7 @@ def _scan_interval(value: Any) -> timedelta:
 
 
 async def _async_create_entity(
-    hass: HomeAssistant, conf: dict[str, Any]
+    hass: HomeAssistant, conf: dict[str, Any], *, via_config_entry: bool
 ) -> DoHomeLightEntity:
     """Create a light entity, resolving the SID with a ping when needed."""
     client = DoHomeClient(conf[CONF_HOST], conf[CONF_PORT], conf.get(CONF_SID))
@@ -105,25 +107,38 @@ async def _async_create_entity(
         _LOGGER.debug(
             "Could not ping the DoHome bulb at %s: %s", conf[CONF_HOST], err
         )
-    return DoHomeLightEntity(client, conf)
+    return DoHomeLightEntity(client, conf, via_config_entry=via_config_entry)
 
 
 class DoHomeLightEntity(LightEntity):
     """Representation of a DoHome smart bulb."""
 
-    _attr_has_entity_name = True
-    _attr_name = None
     _attr_min_color_temp_kelvin = DEFAULT_MIN_KELVIN
     _attr_max_color_temp_kelvin = DEFAULT_MAX_KELVIN
     _attr_supported_color_modes = {ColorMode.COLOR_TEMP, ColorMode.RGB}
     _attr_should_poll = False
 
-    def __init__(self, client: DoHomeClient, conf: dict[str, Any]) -> None:
+    def __init__(
+        self, client: DoHomeClient, conf: dict[str, Any], *, via_config_entry: bool
+    ) -> None:
         """Initialize the light entity."""
         self._client = client
         self._display_name = conf.get(CONF_NAME) or DEFAULT_NAME
         self._scan_interval = _scan_interval(conf.get(CONF_SCAN_INTERVAL))
-        self._attr_unique_id = f"dohome_{client.sid or client.host}"
+
+        # A config entry gets the full device registry treatment. A YAML entity
+        # deliberately stays a plain entity: registering a device for it would
+        # collide with the device of a config entry for the same bulb (and lose
+        # its friendly name when that entry is removed).
+        self._via_config_entry = via_config_entry
+        if via_config_entry:
+            self._attr_has_entity_name = True
+            self._attr_name = None
+            self._attr_unique_id = f"dohome_{client.sid or client.host}"
+        else:
+            self._attr_has_entity_name = False
+            self._attr_name = self._display_name
+            self._attr_unique_id = None
 
         self._attr_available = True
         self._failed_updates = 0
@@ -140,8 +155,10 @@ class DoHomeLightEntity(LightEntity):
         self._last_b = 0
 
     @property
-    def device_info(self) -> DeviceInfo:
+    def device_info(self) -> DeviceInfo | None:
         """Return the device information of the bulb."""
+        if not self._via_config_entry:
+            return None
         return DeviceInfo(
             identifiers={(DOMAIN, self._client.sid or self._client.host)},
             name=self._display_name,

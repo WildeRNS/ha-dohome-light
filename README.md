@@ -68,7 +68,11 @@ light:
     # scan_interval: 30   # optional: seconds, "00:00:30" or {seconds: 30}; clamped to 5-600
 ```
 
-> Use either the UI or YAML for a given bulb, not both: the entity is identified by the bulb SID, so a second configuration for the same bulb is rejected.
+> Pick **either** the UI or YAML for a given bulb — not both, or you end up with two entities driving one lamp.
+>
+> YAML entries stay plain entities (no device page, no `unique_id`), exactly like a classic platform. Only UI entries create a device in the device registry, which is what the Marketplace listing and the device page need.
+>
+> Migrating from YAML to the UI: delete the `light:` entry for that bulb, restart, then add it under *Settings → Devices & services → Add integration*.
 
 ### Options
 
@@ -85,7 +89,7 @@ Saving the options reloads the entry, no restart needed.
 ## Finding the bulb
 
 - **IP address** — check your router's DHCP table, or the vendor app. A static lease is strongly recommended.
-- **SID** — the last four characters of the bulb `device_name`, e.g. `286dcd606aa4_DT-WYRGB_W600` → `6aa4`. You do not normally need it: the integration detects it, and the entity's unique ID is derived from it.
+- **SID** — the last four characters of the bulb `device_name`, e.g. `Light_6aa4` → `6aa4`. You do not normally need it: the integration detects it with a UDP ping, and a UI entry uses it as the unique ID.
 
 ## Performance
 

@@ -3,6 +3,16 @@
 All notable changes to this project are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project uses [Semantic Versioning](https://semver.org/).
 
+## [2.0.3] - 2026-12-31
+
+### Fixed
+
+- **A YAML light lost its friendly name once the same bulb was also added through the UI.** The YAML entity registered a device (via `device_info`) under the same identifier as the config entry, so the entry took over that device; removing the entry deleted it and left the YAML entity nameless (`friendly_name: null`). YAML entities are now plain entities again: no device registry entry, no `unique_id`, an explicit name. Only config entries create a device page.
+
+### Changed
+
+- `has_entity_name` and the device registry entry are reserved for UI (config entry) setups.
+
 ## [2.0.2] - 2026-12-31
 
 ### Fixed
