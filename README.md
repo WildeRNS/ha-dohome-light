@@ -72,7 +72,9 @@ light:
 >
 > YAML entries stay plain entities (no device page, no `unique_id`), exactly like a classic platform. Only UI entries create a device in the device registry, which is what the Marketplace listing and the device page need.
 >
-> Migrating from YAML to the UI: delete the `light:` entry for that bulb, restart, then add it under *Settings → Devices & services → Add integration*.
+> Migrating from YAML to the UI: delete the `light:` entry for that bulb, restart, then add it under *Settings → Devices & services → Add integration*. The migrated entity keeps its entity ID, name and area, because Home Assistant adopts the existing registry entry.
+>
+> **One cleanup step:** a YAML-era entity often has an area set on the entity *itself*. A UI entity is the main entity of its device, so an area of its own contradicts the device and Home Assistant raises *"Entity … has an area but no name of its own"*. Open the entity settings and clear the entity's area, keeping it on the device — the light stays in the same area, it just inherits it from the device now.
 
 ### Options
 
