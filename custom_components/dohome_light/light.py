@@ -38,6 +38,8 @@ from .const import (
     DOMAIN,
     MANUFACTURER,
     MAX_COLOR_VAL,
+    MAX_SCAN_INTERVAL,
+    MIN_SCAN_INTERVAL,
 )
 from .dohome_client import DoHomeClient
 
@@ -48,9 +50,9 @@ PLATFORM_SCHEMA = LIGHT_PLATFORM_SCHEMA.extend(
         vol.Required(CONF_HOST): cv.string,
         vol.Optional(CONF_PORT, default=DEFAULT_PORT): cv.port,
         vol.Optional(CONF_SID): cv.string,
-        vol.Optional(CONF_SCAN_INTERVAL, default=DEFAULT_SCAN_INTERVAL): vol.All(
-            vol.Coerce(int), vol.Range(min=5, max=600)
-        ),
+        # Home Assistant passes this value to EntityPlatform as a timedelta,
+        # so it must be validated with cv.time_period, not as a plain number.
+        vol.Optional(CONF_SCAN_INTERVAL): cv.time_period,
         vol.Optional(CONF_NAME, default=DEFAULT_NAME): cv.string,
     }
 )
@@ -77,6 +79,16 @@ async def async_setup_entry(
     conf = {**entry.data, **entry.options}
     async_add_entities(
         [await _async_create_entity(hass, conf)], update_before_add=True
+    )
+
+
+def _scan_interval(value: Any) -> timedelta:
+    """Normalise a scan interval from YAML (timedelta) or options (seconds)."""
+    if value is None:
+        return timedelta(seconds=DEFAULT_SCAN_INTERVAL)
+    seconds = value.total_seconds() if isinstance(value, timedelta) else float(value)
+    return timedelta(
+        seconds=max(MIN_SCAN_INTERVAL, min(MAX_SCAN_INTERVAL, int(seconds)))
     )
 
 
@@ -110,9 +122,7 @@ class DoHomeLightEntity(LightEntity):
         """Initialize the light entity."""
         self._client = client
         self._display_name = conf.get(CONF_NAME) or DEFAULT_NAME
-        self._scan_interval = timedelta(
-            seconds=int(conf.get(CONF_SCAN_INTERVAL, DEFAULT_SCAN_INTERVAL))
-        )
+        self._scan_interval = _scan_interval(conf.get(CONF_SCAN_INTERVAL))
         self._attr_unique_id = f"dohome_{client.sid or client.host}"
 
         self._attr_available = True

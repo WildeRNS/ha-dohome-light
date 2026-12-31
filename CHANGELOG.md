@@ -3,6 +3,16 @@
 All notable changes to this project are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project uses [Semantic Versioning](https://semver.org/).
 
+## [2.0.2] - 2026-12-31
+
+### Fixed
+
+- **YAML setups did not load on Home Assistant 2026.12.** `scan_interval` was validated as a plain number, but Home Assistant hands that value to `EntityPlatform`, which calls `.total_seconds()` on it. The platform raised `AttributeError: 'int' object has no attribute 'total_seconds'` and every bulb configured in YAML stayed `unavailable`. `scan_interval` is now validated with `cv.time_period`, so it yields a `timedelta`, and the entity clamps the result to 5–600 s.
+
+### Changed
+
+- `scan_interval` in YAML accepts seconds (`30`), `HH:MM:SS` (`"00:01:00"`) or a dict (`{seconds: 60}`).
+
 ## [2.0.1] - 2026-12-31
 
 First public release.

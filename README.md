@@ -65,7 +65,7 @@ light:
     name: Hallway bulb
     # port: 6091          # optional
     # sid: 6aa4           # optional, detected automatically
-    # scan_interval: 30   # optional, seconds
+    # scan_interval: 30   # optional: seconds, "00:00:30" or {seconds: 30}; clamped to 5-600
 ```
 
 > Use either the UI or YAML for a given bulb, not both: the entity is identified by the bulb SID, so a second configuration for the same bulb is rejected.
