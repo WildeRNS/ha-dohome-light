@@ -3,6 +3,12 @@
 All notable changes to this project are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project uses [Semantic Versioning](https://semver.org/).
 
+## [2.0.6] - 2026-12-31
+
+### Fixed
+
+- **The setup form could fail on a single lost UDP packet.** `_probe` sent one ping and one state request; UDP drops packets, so a working bulb occasionally produced "Failed to reach the bulb" — seen live while adding a lamp that was answering Home Assistant a second earlier. The probe now retries once before giving up.
+
 ## [2.0.5] - 2026-12-31
 
 ### Fixed

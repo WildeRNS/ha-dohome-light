@@ -42,6 +42,18 @@ class InvalidSid(Exception):
 
 
 def _probe(host: str, port: int, sid: str | None) -> str:
+    """Contact the bulb and return its SID, retrying once on a lost packet."""
+    try:
+        return _probe_once(host, port, sid)
+    except (CannotConnect, InvalidSid) as err:
+        # UDP drops packets. A sleeping bulb answers the second try, and a wrong
+        # SID fails twice - one extra round trip is cheaper than a user who
+        # assumes the integration is broken.
+        _LOGGER.debug("Retrying the DoHome probe of %s after: %s", host, err)
+        return _probe_once(host, port, sid)
+
+
+def _probe_once(host: str, port: int, sid: str | None) -> str:
     """Contact the bulb and return its SID."""
     sid = sid.strip().lower() if sid else None
     client = DoHomeClient(host, port, sid)
