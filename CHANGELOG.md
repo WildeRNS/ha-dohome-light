@@ -3,6 +3,12 @@
 All notable changes to this project are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project uses [Semantic Versioning](https://semver.org/).
 
+## [2.0.7] - 2026-12-31
+
+### Fixed
+
+- **The YAML guard blocked the migration it was meant to guide.** After removing the `light:` entry and restarting, the registry entry of the bulb is still there, so `already_configured_in_yaml` fired even though nothing was configured in YAML any more — the migration path a UI user needs was closed. The guard now aborts only while the entity is live; a `restored` placeholder passes and Home Assistant adopts the registry entry, keeping the entity ID, name and area.
+
 ## [2.0.6] - 2026-12-31
 
 ### Fixed

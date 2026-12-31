@@ -134,7 +134,13 @@ class DoHomeConfigFlow(ConfigFlow, domain=DOMAIN):
                 entity_id = er.async_get(self.hass).async_get_entity_id(
                     "light", DOMAIN, f"dohome_{detected_sid}"
                 )
-                if entity_id:
+                state = self.hass.states.get(entity_id) if entity_id else None
+                # A restored placeholder is all that is left of a bulb whose YAML
+                # entry was just removed - that is the migration path, so let it
+                # through and let Home Assistant adopt the registry entry. Only a
+                # live entity means the bulb is still configured in YAML.
+                live = state is not None and not state.attributes.get("restored")
+                if entity_id and live:
                     return self.async_abort(
                         reason="already_configured_in_yaml",
                         description_placeholders={"entity_id": entity_id},
