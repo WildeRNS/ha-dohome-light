@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import logging
+from collections.abc import Callable
 from datetime import datetime, timedelta
 from typing import Any
 
@@ -21,7 +22,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
-from homeassistant.helpers.event import async_track_time_interval
+from homeassistant.helpers.event import async_call_later, async_track_time_interval
 from homeassistant.helpers.typing import ConfigType, DiscoveryInfoType
 
 from .const import (
@@ -40,6 +41,7 @@ from .const import (
     MAX_COLOR_VAL,
     MAX_SCAN_INTERVAL,
     MIN_SCAN_INTERVAL,
+    READBACK_DELAY,
 )
 from .dohome_client import DoHomeClient
 
@@ -154,6 +156,8 @@ class DoHomeLightEntity(LightEntity):
         self._last_g = 0
         self._last_b = 0
 
+        self._cancel_readback: Callable[[], None] | None = None
+
     @property
     def device_info(self) -> DeviceInfo | None:
         """Return the device information of the bulb."""
@@ -173,6 +177,20 @@ class DoHomeLightEntity(LightEntity):
             async_track_time_interval(
                 self.hass, self._async_poll, self._scan_interval
             )
+        )
+        self.async_on_remove(self._cancel_readback_now)
+
+    def _cancel_readback_now(self) -> None:
+        """Cancel a pending read-back, if any."""
+        if self._cancel_readback is not None:
+            self._cancel_readback()
+            self._cancel_readback = None
+
+    def _schedule_readback(self) -> None:
+        """Read the bulb back shortly after a command."""
+        self._cancel_readback_now()
+        self._cancel_readback = async_call_later(
+            self.hass, READBACK_DELAY, self._async_poll
         )
 
     async def _async_poll(self, _now: datetime | None = None) -> None:
@@ -302,6 +320,10 @@ class DoHomeLightEntity(LightEntity):
     async def async_turn_on(self, **kwargs: Any) -> None:
         """Turn the light on asynchronously."""
         await self.hass.async_add_executor_job(lambda: self.turn_on(**kwargs))
+        # Publish at once: the state must not wait for the next poll, or a
+        # second button press reads a stale value for up to scan_interval.
+        self.async_write_ha_state()
+        self._schedule_readback()
 
     def turn_off(self, **kwargs: Any) -> None:
         """Turn the light off synchronously."""
@@ -311,3 +333,5 @@ class DoHomeLightEntity(LightEntity):
     async def async_turn_off(self, **kwargs: Any) -> None:
         """Turn the light off asynchronously."""
         await self.hass.async_add_executor_job(lambda: self.turn_off(**kwargs))
+        self.async_write_ha_state()
+        self._schedule_readback()

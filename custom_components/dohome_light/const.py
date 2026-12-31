@@ -9,6 +9,9 @@ DEFAULT_PORT = 6091
 DEFAULT_TIMEOUT = 1.0
 # The first answer of a Wi-Fi bulb that was idle can take over a second.
 PING_TIMEOUT = 3.0
+# Delay before reading the bulb back after a command: the state has to be
+# published immediately, but brightness and colour settle a moment later.
+READBACK_DELAY = 0.4
 
 # How often the bulb state is polled, in seconds.
 DEFAULT_SCAN_INTERVAL = 30

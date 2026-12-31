@@ -3,6 +3,12 @@
 All notable changes to this project are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project uses [Semantic Versioning](https://semver.org/).
 
+## [2.0.4] - 2026-12-31
+
+### Fixed
+
+- **The entity state lagged behind the bulb.** With `should_poll = False` the platform only publishes a state on its own timer, so after `light.turn_on` / `light.turn_off` the entity kept reporting the old value for up to `scan_interval` (30 s by default). A second button press, an Adaptive Lighting intercept or any automation reading the entity saw a stale state. A command now publishes the state immediately and reads the bulb back 0.4 s later for the real brightness and colour temperature.
+
 ## [2.0.3] - 2026-12-31
 
 ### Fixed
