@@ -7,6 +7,9 @@
 A fully local integration for **DoHome Wi-Fi bulbs** (the `WYRGB` / RGB + CCT family, e.g. `DT-WYRGB_W600`).
 No cloud, no vendor app, no Python dependencies — the integration talks to the bulb directly over UDP on port 6091.
 
+[![Open your Home Assistant instance and open a repository inside the Home Assistant Marketplace.](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=WildeRNS&repository=ha-dohome-light&category=integration)
+[![Open your Home Assistant instance and start setting up a new integration.](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=dohome_light)
+
 ## Features
 
 - **Local polling** — state is read from the bulb over UDP (`cmd=25`), nothing goes through the vendor cloud.
