@@ -1,0 +1,50 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "DoHome Light",
+        "description": "Enter the network details of your DoHome Wi-Fi bulb. Leave the SID empty to detect it automatically with a UDP ping.",
+        "data": {
+          "host": "Host",
+          "port": "UDP port",
+          "name": "Name",
+          "sid": "SID (optional)"
+        },
+        "data_description": {
+          "host": "IP address of the bulb, for example 192.168.1.50.",
+          "port": "UDP port the bulb listens on. The DoHome default is 6091.",
+          "name": "Name of the light and of its device.",
+          "sid": "Last four characters of the bulb device name. Leave empty to detect it automatically."
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Failed to reach the bulb. Check the IP address, the port and that the bulb is powered on.",
+      "invalid_sid": "The bulb did not accept the given SID.",
+      "unknown": "Unexpected error, check the Home Assistant log for details."
+    },
+    "abort": {
+      "already_configured": "This bulb is already configured."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "DoHome Light options",
+        "data": {
+          "host": "Host",
+          "port": "UDP port",
+          "name": "Name",
+          "scan_interval": "Poll interval (seconds)"
+        },
+        "data_description": {
+          "scan_interval": "How often the bulb state is polled, in seconds. 5 to 600."
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Failed to reach the bulb. Check the IP address, the port and that the bulb is powered on.",
+      "unknown": "Unexpected error, check the Home Assistant log for details."
+    }
+  }
+}

@@ -1,0 +1,36 @@
+# Changelog
+
+All notable changes to this project are documented in this file.
+The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project uses [Semantic Versioning](https://semver.org/).
+
+## [2.0.1] - 2026-12-31
+
+First public release.
+
+### Added
+
+- Config flow: add a bulb from the UI with host, port, name and an optional SID. The connection is verified with a UDP ping before the entry is created.
+- Options flow: change host, port, name and the poll interval (5–600 s) later on; the entry reloads automatically.
+- Device registry entry per bulb, with the model reported by the device (`DT-WYRGB_W600`) and firmware when available.
+- Configurable poll interval for YAML setups (`scan_interval`).
+- Brand images (`brand/icon.png`, `logo.png` and dark variants).
+- English and Ukrainian translations.
+
+### Changed
+
+- Control commands (`cmd=6`) are fire-and-forget with a 50 ms drain instead of waiting for the full 1 s socket timeout. One state read dropped from ~1.02 s to ~0.01 s; a group toggle of two bulbs (intercepted by Adaptive Lighting) from 4.0–6.4 s to 0.13–0.17 s.
+- State reads (`cmd=25`) return as soon as the reply arrives instead of draining the socket up to the timeout.
+- Polling moved from the platform to a per-entity timer, so the interval can differ per bulb.
+- The light entity uses `has_entity_name`, so its name follows the device name.
+- Manifest: `codeowners`, `documentation`, `issue_tracker`, `categories` (`lighting.bulbs_lamps`), `connectivity` (`network`), `integration_type: device`, `config_flow: true`.
+
+### Fixed
+
+- A second button press could "turn on" a light that was already on, because the service call blocked for several seconds and the group state was still reported as `off`.
+
+## [1.0.0] - 2026-11-13
+
+### Added
+
+- Initial YAML-only version: `platform: dohome_light` with host, port, name and optional SID.
+- On/off, brightness, colour temperature (2700–6500 K) and RGB over UDP `cmd=6` / `cmd=25`.

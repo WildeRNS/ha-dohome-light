@@ -1,0 +1,14 @@
+{
+  "domain": "dohome_light",
+  "name": "DoHome Light",
+  "categories": ["lighting.bulbs_lamps"],
+  "codeowners": ["@WildeRNS"],
+  "config_flow": true,
+  "connectivity": ["network"],
+  "documentation": "https://github.com/WildeRNS/ha-dohome-light",
+  "integration_type": "device",
+  "iot_class": "local_polling",
+  "issue_tracker": "https://github.com/WildeRNS/ha-dohome-light/issues",
+  "requirements": [],
+  "version": "2.0.1"
+}
