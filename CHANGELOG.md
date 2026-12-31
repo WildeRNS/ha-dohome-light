@@ -3,6 +3,16 @@
 All notable changes to this project are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project uses [Semantic Versioning](https://semver.org/).
 
+## [2.0.5] - 2026-12-31
+
+### Fixed
+
+- **The YAML entity lost its registry identity.** 2.0.3 dropped `unique_id` along with `device_info` — too much: without it the entity has no registry entry, so it cannot be renamed, gets no area, and when the old entry lingers the platform lands on `light.dohome_bulb_1_2` instead of `light.dohome_bulb_1`, which breaks every group and automation pointing at the old entity ID. `unique_id` (`dohome_<sid>`) is back for YAML; only `device_info` stays exclusive to config entries.
+
+### Added
+
+- Adding a bulb through the UI that is still configured in YAML now aborts with a clear message naming the YAML entity, instead of creating an entity that Home Assistant drops as a duplicate unique ID.
+
 ## [2.0.4] - 2026-12-31
 
 ### Fixed

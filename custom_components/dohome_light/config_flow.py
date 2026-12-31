@@ -13,6 +13,7 @@ from homeassistant.config_entries import (
 )
 from homeassistant.core import callback
 from homeassistant.helpers import config_validation as cv
+from homeassistant.helpers import entity_registry as er
 
 from .const import (
     CONF_HOST,
@@ -115,6 +116,18 @@ class DoHomeConfigFlow(ConfigFlow, domain=DOMAIN):
                 _LOGGER.exception("Unexpected error while probing the DoHome bulb")
                 errors["base"] = "unknown"
             else:
+                # A bulb that lives in YAML already owns this registry identity.
+                # Creating an entry for it would only produce an entity that
+                # Home Assistant silently drops as a duplicate unique ID.
+                entity_id = er.async_get(self.hass).async_get_entity_id(
+                    "light", DOMAIN, f"dohome_{detected_sid}"
+                )
+                if entity_id:
+                    return self.async_abort(
+                        reason="already_configured_in_yaml",
+                        description_placeholders={"entity_id": entity_id},
+                    )
+
                 await self.async_set_unique_id(detected_sid)
                 self._abort_if_unique_id_configured()
                 return self.async_create_entry(

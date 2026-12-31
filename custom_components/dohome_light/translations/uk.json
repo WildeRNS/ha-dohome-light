@@ -24,7 +24,8 @@
       "unknown": "Непередбачена помилка, деталі в лозі Home Assistant."
     },
     "abort": {
-      "already_configured": "Ця лампа вже налаштована."
+      "already_configured": "Ця лампа вже налаштована.",
+      "already_configured_in_yaml": "Ця лампа налаштована в YAML як {entity_id}. Видаліть запис із YAML, перезапустіть Home Assistant і додайте її тут."
     }
   },
   "options": {

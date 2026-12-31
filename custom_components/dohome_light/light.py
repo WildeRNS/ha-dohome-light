@@ -128,19 +128,19 @@ class DoHomeLightEntity(LightEntity):
         self._display_name = conf.get(CONF_NAME) or DEFAULT_NAME
         self._scan_interval = _scan_interval(conf.get(CONF_SCAN_INTERVAL))
 
-        # A config entry gets the full device registry treatment. A YAML entity
-        # deliberately stays a plain entity: registering a device for it would
-        # collide with the device of a config entry for the same bulb (and lose
-        # its friendly name when that entry is removed).
+        # Both setups share the same registry identity (the bulb SID), so moving
+        # a bulb from YAML to the UI reuses its entity: same entity_id, area and
+        # name. Only a config entry declares a device though - a device from a
+        # YAML entity would be taken over by the entry for the same bulb and take
+        # the friendly name down with it when that entry is removed.
         self._via_config_entry = via_config_entry
+        self._attr_unique_id = f"dohome_{client.sid or client.host}"
         if via_config_entry:
             self._attr_has_entity_name = True
             self._attr_name = None
-            self._attr_unique_id = f"dohome_{client.sid or client.host}"
         else:
             self._attr_has_entity_name = False
             self._attr_name = self._display_name
-            self._attr_unique_id = None
 
         self._attr_available = True
         self._failed_updates = 0

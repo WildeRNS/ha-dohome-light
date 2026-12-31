@@ -24,7 +24,8 @@
       "unknown": "Unexpected error, check the Home Assistant log for details."
     },
     "abort": {
-      "already_configured": "This bulb is already configured."
+      "already_configured": "This bulb is already configured.",
+      "already_configured_in_yaml": "This bulb is set up in YAML as {entity_id}. Remove the YAML entry, restart Home Assistant, then add it here."
     }
   },
   "options": {
